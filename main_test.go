@@ -61,7 +61,7 @@ func get(t *testing.T, url string) (int, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
 		t.Fatal(err)
@@ -294,5 +294,36 @@ func TestSourceEditURL(t *testing.T) {
 	}
 	if got, want := site.Pages["/local"].EditURL, siteRepoURL+"/blob/main/README.md"; got != want {
 		t.Errorf("local edit URL = %q, want %q", got, want)
+	}
+}
+
+var internalHref = regexp.MustCompile(`href="(/[^"#]*)"`)
+
+func TestInternalLinks(t *testing.T) {
+	if _, err := os.Stat("content/README.md"); err != nil {
+		t.Skip("content/ is not synced; run make docs")
+	}
+	site, err := loadSite("content", sources)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := testServer(t, site)
+	seen := map[string]bool{}
+	for _, route := range site.Order {
+		status, html := get(t, ts.URL+route)
+		if status != http.StatusOK {
+			t.Errorf("page %s status = %d", route, status)
+			continue
+		}
+		for _, match := range internalHref.FindAllStringSubmatch(html, -1) {
+			href := match[1]
+			if seen[href] {
+				continue
+			}
+			seen[href] = true
+			if code, _ := get(t, ts.URL+href); code != http.StatusOK {
+				t.Errorf("%s links to %s, status %d", route, href, code)
+			}
+		}
 	}
 }

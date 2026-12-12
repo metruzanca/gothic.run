@@ -87,8 +87,8 @@ func chromaCSS() []byte {
 		chromahtml.WithCSSComments(false),
 	)
 	var light, dark bytes.Buffer
-	formatter.WriteCSS(&light, styles.Get("github"))
-	formatter.WriteCSS(&dark, styles.Get("github-dark"))
+	_ = formatter.WriteCSS(&light, styles.Get("github"))
+	_ = formatter.WriteCSS(&dark, styles.Get("github-dark"))
 
 	lightCSS := light.String()
 	darkCSS := dark.String()

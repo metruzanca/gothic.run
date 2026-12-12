@@ -4,9 +4,10 @@ The documentation site for [gothic](https://github.com/metruzanca/gothic),
 served at <https://gothic.run>.
 
 The site is a small gothic app. It renders the repository `README.md` as the
-landing page and every file under `docs/` as a route. A stdlib markdown parser
-in `markdown/` turns headings, paragraphs, lists, tables, quotes, and fenced
-code into the block model that `app.gth` renders.
+landing page and every file under `docs/` as a route. Site-owned pages, such as
+integration guides, live under `pages/` and are copied into `content/` after the
+sync. A stdlib markdown parser in `markdown/` turns headings, paragraphs, lists,
+tables, quotes, and fenced code into the block model that `app.gth` renders.
 
 ## Version pinning
 
@@ -50,6 +51,7 @@ directory. A plain `go test ./...` needs `make generate` first.
 | `/guide/long-lists` | `docs/guide/06-long-lists.md` |
 | `/guide/architecture` | `docs/guide/07-architecture.md` |
 | `/guide/server` | `docs/guide/08-server.md` |
+| `/guides/laravel` | `pages/guides/laravel.md` |
 | `/syntax` | `docs/SYNTAX.md` |
 | `/modules` | `docs/MODULES.md` |
 | `/pitch` | `docs/PITCH.md` |
@@ -72,6 +74,11 @@ make test
 
 Commit the bumped `go.mod`, `go.sum`, and any page manifest changes together.
 Add or rename entries in `sources` in `content.go` when the guide changes.
+
+Pages under `pages/` are not part of a gothic release. Mark them `Local: true`
+in `sources` so the edit link points at this repository instead of the pinned
+tag. `make docs` copies them into `content/pages/` after the sync, and the
+Dockerfile copies them into the image.
 
 ## Deploy
 

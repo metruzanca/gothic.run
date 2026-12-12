@@ -280,3 +280,19 @@ func TestRealContent(t *testing.T) {
 		}
 	}
 }
+
+func TestSourceEditURL(t *testing.T) {
+	site, err := newSite(os.DirFS("testdata/content"), []Source{
+		{Path: "README.md", Route: "/synced"},
+		{Path: "README.md", Route: "/local", Local: true},
+	}, "v0.4.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := site.Pages["/synced"].EditURL, repoURL+"/blob/v0.4.0/README.md"; got != want {
+		t.Errorf("synced edit URL = %q, want %q", got, want)
+	}
+	if got, want := site.Pages["/local"].EditURL, siteRepoURL+"/blob/main/README.md"; got != want {
+		t.Errorf("local edit URL = %q, want %q", got, want)
+	}
+}

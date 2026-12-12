@@ -25,6 +25,7 @@ WORKDIR /app
 COPY --from=build /out/gothic.run ./gothic.run
 COPY --from=build /gothic/README.md ./content/README.md
 COPY --from=build /gothic/docs ./content/docs
+COPY --from=build /src/pages ./content/pages
 
 ENV PORT=8080
 ENV DOCS_DIR=/app/content

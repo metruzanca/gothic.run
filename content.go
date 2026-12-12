@@ -14,6 +14,10 @@ import (
 
 const repoURL = "https://github.com/metruzanca/gothic"
 
+// siteRepoURL is where pages that belong to the site itself are edited. They
+// are not part of a gothic release.
+const siteRepoURL = "https://github.com/metruzanca/gothic.run"
+
 // Source is one markdown file exposed as a page.
 type Source struct {
 	Path        string
@@ -21,6 +25,9 @@ type Source struct {
 	Title       string
 	Nav         string
 	Description string
+	// Local marks a page that lives in this repository under pages/ rather
+	// than in the gothic release the site is pinned to.
+	Local bool
 }
 
 var sources = []Source{
@@ -34,6 +41,7 @@ var sources = []Source{
 	{Path: "docs/guide/06-long-lists.md", Route: "/guide/long-lists", Title: "Long lists", Nav: "Guide"},
 	{Path: "docs/guide/07-architecture.md", Route: "/guide/architecture", Title: "Architecture", Nav: "Guide"},
 	{Path: "docs/guide/08-server.md", Route: "/guide/server", Title: "The server", Nav: "Guide"},
+	{Path: "pages/guides/laravel.md", Route: "/guides/laravel", Title: "Laravel", Nav: "Integrations", Local: true},
 	{Path: "docs/SYNTAX.md", Route: "/syntax", Title: "Syntax", Nav: "Reference"},
 	{Path: "docs/MODULES.md", Route: "/modules", Title: "Modules", Nav: "Reference"},
 	{Path: "docs/PITCH.md", Route: "/pitch", Title: "Pitch", Nav: "Reference"},
@@ -107,11 +115,15 @@ func newSite(fsys fs.FS, list []Source, ref string) (*Site, error) {
 			return nil, fmt.Errorf("read %s: %w", source.Path, err)
 		}
 		doc := markdown.Parse(string(data))
+		editURL := repoURL + "/blob/" + ref + "/" + source.Path
+		if source.Local {
+			editURL = siteRepoURL + "/blob/main/" + source.Path
+		}
 		page := &Page{
 			Source:      source,
 			Doc:         doc,
 			Description: source.Description,
-			EditURL:     repoURL + "/blob/" + ref + "/" + source.Path,
+			EditURL:     editURL,
 		}
 		if page.Description == "" {
 			page.Description = describe(doc)

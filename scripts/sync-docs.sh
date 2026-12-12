@@ -38,4 +38,9 @@ mkdir -p content
 cp "$tmp/README.md" content/README.md
 cp -R "$tmp/docs" content/docs
 
+# Pages that belong to the site itself, not to the gothic release.
+if [ -d pages ]; then
+	cp -R pages content/pages
+fi
+
 echo "synced gothic ${version} markdown into content/"

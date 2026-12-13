@@ -268,13 +268,25 @@ Each procedure gets the session, CSRF protection, Laravel's error handling, and
 tracing. The generated client stub calls the route, decodes the result, and
 returns it as a typed value or an error.
 
+A procedure takes one typed argument or none. The generated client stub takes
+that value, and the server binds it before calling the implementation. A struct
+argument with a `Rules` method is validated by Laravel first.
+
 ### Sessions and users
 
 The procedure context carries the Laravel request:
 
 ```go
-func (procedures) Add(ctx context.Context, text string) (Item, error) {
-	text = strings.TrimSpace(text)
+type AddArgs struct {
+	Text string `json:"text"`
+}
+
+func (f *AddArgs) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Text, rule.Required, rule.Max(200)))
+}
+
+func (procedures) Add(ctx context.Context, args AddArgs) (Item, error) {
+	text := strings.TrimSpace(args.Text)
 	if text == "" {
 		return Item{}, gothic.Invalid("invalid_argument", "write something first", map[string]string{
 			"text": "required",
@@ -291,8 +303,10 @@ on routes that have it.
 
 ### Errors
 
-Return `gothic.Invalid` for validation failures, or any `*gothic.Error` to pick
-the status, the machine code, and per-field messages:
+A failed `Rules` check returns a `422` with Laravel's field messages in
+`fields`. Return `gothic.Invalid` for errors that are not field validation, or
+any `*gothic.Error` to pick the status, the machine code, and per-field
+messages:
 
 ```go
 return Item{}, &gothic.Error{

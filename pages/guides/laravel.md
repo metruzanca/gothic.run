@@ -200,6 +200,16 @@ func page(r *web.Request) *web.Response {
 }
 ```
 
+When a page has typed props, name it and let a builder turn the props into the
+model:
+
+```go
+return gothic.PageWithProps(r, gothic.PageProps{
+	Name:  "posts.show",
+	Props: PostProps{Post: post},
+}, buildModel)
+```
+
 The packaged view is `gothic::app`. It calls `{{head}}` and renders the app
 markup, so Laravel's title, description, icons, and assets apply:
 
@@ -298,7 +308,8 @@ func (procedures) Add(ctx context.Context, args AddArgs) (Item, error) {
 
 `gothic.Session(ctx)` returns the session for the request.
 `gothic.User[models.User](ctx)` returns the authenticated user, or `nil` for a
-guest. `User` requires the auth middleware that loads the user, so use it only
+guest. To link to a named Laravel route, use
+`gothic.RouteURL(ctx, "posts.show", "post", &post)`. `User` requires the auth middleware that loads the user, so use it only
 on routes that have it.
 
 ### Errors

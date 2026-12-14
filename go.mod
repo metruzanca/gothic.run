@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/kaugesaar/lucide-go v0.39.0
-	github.com/metruzanca/gothic v0.5.1-0.20261214223616-02bd410a4bdf
+	github.com/metruzanca/gothic v0.5.1-0.20261214223716-142455991d68
 )
 
 require (

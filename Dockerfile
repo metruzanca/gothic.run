@@ -2,16 +2,18 @@
 
 FROM golang:1.26-alpine AS build
 
-RUN apk add --no-cache git ca-certificates
+RUN apk add --no-cache ca-certificates
 WORKDIR /src
 
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Render the markdown from the exact gothic release the site is built against.
+# Render the markdown from the exact gothic version the site is built against.
 RUN set -eux; \
-	version="$(go list -m -f '{{.Version}}' github.com/metruzanca/gothic)"; \
-	git clone --depth 1 --branch "$version" https://github.com/metruzanca/gothic.git /gothic
+	dir="$(go list -m -f '{{.Dir}}' github.com/metruzanca/gothic)"; \
+	mkdir -p /gothic; \
+	cp "$dir/README.md" /gothic/README.md; \
+	cp -R "$dir/docs" /gothic/docs
 
 COPY . .
 RUN go generate ./...

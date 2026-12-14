@@ -407,8 +407,8 @@ go run .
   a pseudo-version from `main`.
 - The app server is Laravel's. gothic no longer ships a server, router, session,
   or auth. Cathedral provides those for standalone Go apps.
-- Server-routed gothic pages, where a Laravel route returns a page component and
-  props the way Inertia does, are planned and not implemented.
+- Pages render through one app model. Use `PageWithProps` and `<a visit>` for
+  server-routed pages; there is no page-per-route component registry yet.
 - The app file and handler files use two packages named `gothic`. They never
   meet in one file, but the compiler alias that unifies them is still to come.
 - `gothic generate` is a separate step from the build. There is no Laravel

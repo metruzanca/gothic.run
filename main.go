@@ -1,4 +1,4 @@
-//go:generate go run github.com/metruzanca/gothic/cmd/gothic generate .
+//go:generate go tool gothic generate .
 
 package main
 
@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kaugesaar/lucide-go"
 	"github.com/metruzanca/gothic"
@@ -117,22 +118,47 @@ func main() {
 		log.Fatalf("load docs: %v\n\nRun `make docs` or set DOCS_DIR to a gothic checkout ending in README.md and docs/.", err)
 	}
 
-	s := gothic.NewServer(gothic.WithHealth(gothic.HealthPath))
-	s.Asset("/style.css", styleCSS)
-	s.Asset("/gothic-wordmark.svg", wordmarkSVG)
-	s.Asset("/gothic-mark.svg", markSVG)
-	s.Asset("/og.png", ogPNG)
-
-	handle := pageHandler(site)
-	s.Get("/", handle)
-	s.Get("/*", handle)
-
 	addr := ":8080"
 	if port := os.Getenv("PORT"); port != "" {
 		addr = ":" + port
 	}
 	log.Printf("gothic docs %s listening on %s (markdown from %s)", site.Ref, addr, docsDir())
-	log.Fatal(s.ListenAndServe(addr))
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           newMux(site),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+	log.Fatal(srv.ListenAndServe())
+}
+
+// newMux wires the site on a stdlib mux. gothic is the UI layer; the server is
+// plain net/http, the same way any host mounts the gothic parts.
+func newMux(site *Site) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = io.WriteString(w, `{"status":"ok"}`)
+	})
+	mux.HandleFunc("GET /style.css", assetHandler("text/css; charset=utf-8", styleCSS))
+	mux.HandleFunc("GET /gothic-wordmark.svg", assetHandler("image/svg+xml", wordmarkSVG))
+	mux.HandleFunc("GET /gothic-mark.svg", assetHandler("image/svg+xml", markSVG))
+	mux.HandleFunc("GET /og.png", assetHandler("image/png", ogPNG))
+	mux.HandleFunc("GET /{path...}", pageHandler(site))
+	return mux
+}
+
+func assetHandler(contentType string, data []byte) http.HandlerFunc {
+	sum := sha256.Sum256(data)
+	etag := `"` + hex.EncodeToString(sum[:8]) + `"`
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Set("ETag", etag)
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
+	}
 }
 
 func docsDir() string {

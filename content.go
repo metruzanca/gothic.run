@@ -40,7 +40,7 @@ var sources = []Source{
 	{Path: "docs/guide/05-browser.md", Route: "/guide/browser", Title: "Browser interop", Nav: "Guide"},
 	{Path: "docs/guide/06-long-lists.md", Route: "/guide/long-lists", Title: "Long lists", Nav: "Guide"},
 	{Path: "docs/guide/07-architecture.md", Route: "/guide/architecture", Title: "Architecture", Nav: "Guide"},
-	{Path: "docs/guide/08-server.md", Route: "/guide/server", Title: "The server", Nav: "Guide"},
+	{Path: "pages/guides/backends.md", Route: "/guides/backends", Title: "Backends", Nav: "Integrations", Local: true},
 	{Path: "pages/guides/laravel.md", Route: "/guides/laravel", Title: "Laravel", Nav: "Integrations", Local: true},
 	{Path: "docs/SYNTAX.md", Route: "/syntax", Title: "Syntax", Nav: "Reference"},
 	{Path: "docs/MODULES.md", Route: "/modules", Title: "Modules", Nav: "Reference"},
@@ -214,7 +214,7 @@ func (s *Site) ModelAt(route string) (Model, bool) {
 
 	title := page.Source.Title
 	if route == "/" {
-		title = "Gothic · a full-stack Go framework"
+		title = "Gothic · the UI part of your Go app"
 	} else {
 		title += " · Gothic Docs"
 	}
@@ -445,7 +445,30 @@ func gothicVersion() string {
 		if dep.Replace != nil || dep.Version == "" || dep.Version == "(devel)" {
 			return "main"
 		}
-		return dep.Version
+		return gothicRef(dep.Version)
 	}
 	return "main"
+}
+
+// gothicRef turns a module version into a git ref GitHub understands. A
+// pseudo-version uses its commit hash; a tagged release uses the tag.
+func gothicRef(version string) string {
+	if !strings.HasPrefix(version, "v") || !strings.Contains(version, "-") {
+		return version
+	}
+	parts := strings.Split(version, "-")
+	commit := parts[len(parts)-1]
+	if len(commit) >= 12 && isHex(commit[:12]) {
+		return commit[:12]
+	}
+	return version
+}
+
+func isHex(s string) bool {
+	for _, c := range s {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return false
+		}
+	}
+	return true
 }

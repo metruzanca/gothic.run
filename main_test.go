@@ -8,8 +8,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/metruzanca/gothic"
 )
 
 var (
@@ -42,15 +40,7 @@ func testSite(t *testing.T) *Site {
 
 func testServer(t *testing.T, site *Site) *httptest.Server {
 	t.Helper()
-	s := gothic.NewServer(gothic.WithHealth(gothic.HealthPath))
-	s.Asset("/style.css", styleCSS)
-	s.Asset("/gothic-wordmark.svg", wordmarkSVG)
-	s.Asset("/gothic-mark.svg", markSVG)
-	s.Asset("/og.png", ogPNG)
-	handle := pageHandler(site)
-	s.Get("/", handle)
-	s.Get("/*", handle)
-	ts := httptest.NewServer(s)
+	ts := httptest.NewServer(newMux(site))
 	t.Cleanup(ts.Close)
 	return ts
 }
@@ -78,8 +68,8 @@ func TestLanding(t *testing.T) {
 	}
 	for _, want := range []string{
 		"<!doctype html>",
-		"<title>Gothic · a full-stack Go framework</title>",
-		`<meta name="description" content="Gothic is a batteries-included Go framework for building full-stack apps.`,
+		"<title>Gothic · the UI part of your Go app</title>",
+		`<meta name="description" content="Gothic is the UI part of a full-stack Go app.`,
 		`<meta property="og:image" content="` + ts.URL + `/og.png?v=`,
 		`<link rel="icon" href="/gothic-mark.svg" type="image/svg+xml">`,
 		`<link rel="stylesheet" href="/style.css?v=`,
@@ -88,7 +78,8 @@ func TestLanding(t *testing.T) {
 		`id="goals"`,
 		`Goals`,
 		`href="/guide/quickstart"`,
-		`https://github.com/metruzanca/gothic/tree/v0.4.0/examples/guestbook`,
+		`https://gothic.run/guides/laravel`,
+		`https://gothic.run/guides/backends`,
 		`https://github.com/metruzanca/gothic/tree/v0.4.0`,
 		`data-theme-toggle`,
 		`data-copy`,
@@ -140,9 +131,8 @@ func TestGuidePage(t *testing.T) {
 		`<h2 id="create-a-project">`,
 		`Create a project`,
 		`On this page`,
-		`<table>`,
 		`<blockquote>`,
-		`class="chroma">go get github.com/metruzanca/gothic</code>`,
+		`go get github.com/metruzanca/gothic`,
 		`class="pager-link pager-prev"`,
 		`class="pager-link pager-next"`,
 		`Edit this page on GitHub`,

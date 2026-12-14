@@ -9,38 +9,30 @@ if [ -z "$version" ]; then
 	exit 1
 fi
 
-src="${GOTHIC_SRC:-}"
-if [ -z "$src" ]; then
-	cache="${XDG_CACHE_HOME:-$HOME/.cache}/gothic-docs"
-	src="${cache}/gothic-${version}"
-	if [ ! -d "$src/.git" ]; then
-		rm -rf "$src"
-		mkdir -p "$cache"
-		echo "cloning gothic ${version} into ${src}"
-		git clone --depth 1 --branch "$version" https://github.com/metruzanca/gothic.git "$src"
-	fi
+if [ -n "${GOTHIC_SRC:-}" ]; then
+	src="$GOTHIC_SRC"
+else
+	go mod download github.com/metruzanca/gothic
+	src="$(go list -m -f '{{.Dir}}' github.com/metruzanca/gothic)"
 fi
 
-if ! git -C "$src" rev-parse --verify --quiet "${version}^{commit}" >/dev/null; then
-	git -C "$src" fetch --tags --quiet --force origin "+refs/tags/${version}:refs/tags/${version}" || true
-fi
-if ! git -C "$src" rev-parse --verify --quiet "${version}^{commit}" >/dev/null; then
-	echo "gothic ${version} not found in ${src}" >&2
+if [ ! -f "$src/README.md" ] || [ ! -d "$src/docs" ]; then
+	echo "gothic source ${src} does not contain README.md and docs/" >&2
 	exit 1
 fi
 
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-git -C "$src" archive "$version" README.md docs | tar -x -C "$tmp"
-
-rm -rf content
+if [ -d content ]; then
+	chmod -R u+w content
+	rm -rf content
+fi
 mkdir -p content
-cp "$tmp/README.md" content/README.md
-cp -R "$tmp/docs" content/docs
+cp "$src/README.md" content/README.md
+cp -R "$src/docs" content/docs
 
 # Pages that belong to the site itself, not to the gothic release.
 if [ -d pages ]; then
 	cp -R pages content/pages
 fi
+chmod -R u+w content
 
 echo "synced gothic ${version} markdown into content/"

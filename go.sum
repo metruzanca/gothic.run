@@ -14,8 +14,8 @@ github.com/hexops/gotextdiff v1.0.3 h1:gitA9+qJrrTCsiCl7+kh75nPqQt1cx4ZkudSTLoUq
 github.com/hexops/gotextdiff v1.0.3/go.mod h1:pSWU5MAI3yDq+fZBTazCSJysOMbxWL1BSow5/V2vxeg=
 github.com/kaugesaar/lucide-go v0.39.0 h1:GAYhTJYWRgjqf++InSGO+fBDOntrj+SWrwFNLf3zNTI=
 github.com/kaugesaar/lucide-go v0.39.0/go.mod h1:XewB1pV8an9xmQ3+x7riCwjCtCrwfeUTaI3fiBhfjbY=
-github.com/metruzanca/gothic v0.5.1-0.20261214200243-f2245683b0d0 h1:i9jbVpgZGnLa44Br8pcNAWFOesLE8emssFQ58XIinqg=
-github.com/metruzanca/gothic v0.5.1-0.20261214200243-f2245683b0d0/go.mod h1:wiMilgBQqYmUqaeK5gfZakaTnXkc73QXVQrLsBo1Uaw=
+github.com/metruzanca/gothic v0.5.1-0.20261214223616-02bd410a4bdf h1:VVy6bD4fuCnADYIpywj9Wtsljx3wiwjBL+0NscNtTdM=
+github.com/metruzanca/gothic v0.5.1-0.20261214223616-02bd410a4bdf/go.mod h1:wiMilgBQqYmUqaeK5gfZakaTnXkc73QXVQrLsBo1Uaw=
 go.lsp.dev/jsonrpc2 v1.0.1 h1:JZAchpm6RcOuwEOnZ7kF3kA1EpEjdJZ/6rMSfOF3+F4=
 go.lsp.dev/jsonrpc2 v1.0.1/go.mod h1:WN+TesqrPumBmUdsuWyn9DHq3zl4i85L/qG0NLdj8qg=
 go.lsp.dev/protocol v1.0.1 h1:kLWUIk1v/deXxo1D0VO4avjZnfeuZ82mouJgJd/NbdU=

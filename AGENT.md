@@ -1,27 +1,44 @@
 # gothic.run
 
 The documentation site for [gothic](https://github.com/metruzanca/gothic),
-served at <https://gothic.run>. It is a gothic app that renders markdown at
-startup and returns static HTML.
+served at <https://gothic.run>. It is a gothic app mounted on a plain
+`net/http` mux in `main.go`, rendering markdown at startup and returning static
+HTML.
+
+## Positioning
+
+The landing page must make the integration model obvious before anything else:
+gothic is the UI part of a full-stack Go app, the pieces you would otherwise
+use Next.js for (server rendering, hydration, client state, typed server
+functions, documents, assets), and you add it to the backend you already run.
+Name the three paths: Laravel Go through laravel-gothic, Cathedral as the
+in-house minimalist host, and your own chi or `net/http` backend. Never describe
+gothic as batteries-included or as a framework you swap your server for.
 
 ## Content
 
 Two roots feed `content/`, which is gitignored:
 
-- **Synced**: `make docs` clones the gothic tag pinned in `go.mod` and copies
-  its `README.md` and `docs/` into `content/`. Do not edit synced markdown
-  here; edit it in the gothic repository, release a tag, and bump the pin.
+- **Synced**: `make docs` downloads the gothic module pinned in `go.mod` (a tag
+  or a pseudo-version) and copies its `README.md` and `docs/` from the module
+  cache into `content/`. Do not edit synced markdown here; edit it in the gothic
+  repository and bump the pin.
 - **Site-owned**: `pages/` is tracked in this repository and copied into
-  `content/pages/` after the sync. Integration guides live here, such as
-  `pages/guides/laravel.md` at `/guides/laravel`.
+  `content/pages/` after the sync. The integration guides live here:
+  `pages/guides/backends.md` at `/guides/backends` and `pages/guides/laravel.md`
+  at `/guides/laravel`.
+
+`gothicVersion` resolves a pseudo-version to its commit hash so the footer and
+edit links point at a real GitHub ref.
 
 `sources` in `content.go` maps each markdown file to a route, a title, and a
 sidebar group. The order of `sources` drives the sidebar and the previous and
 next links. Set `Local: true` on a `pages/` source so its edit link points at
 this repository instead of the gothic tag.
 
-The `Dockerfile` bypasses `make docs`: it clones the pinned tag into the image
-and copies `pages/` separately. Keep the two paths in sync when adding a root.
+The `Dockerfile` bypasses `make docs`: it copies the pinned module's `README.md`
+and `docs/` from the module cache into the image and copies `pages/` separately.
+Keep the two paths in sync when adding a root.
 
 ## Writing pages
 
@@ -31,7 +48,8 @@ and copies `pages/` separately. Keep the two paths in sync when adding a root.
 - Use `templ` fences for gothic apps. The highlighter splits the Go prelude
   from the view at the first top-level `view` line.
 - Do not claim features that do not exist. The Laravel guide notes the
-  pre-release status and the missing server-routed pages.
+  pre-release status. Check snippets against the current gothic and
+  laravel-gothic APIs before publishing.
 
 ## Verification
 
@@ -51,7 +69,8 @@ service listens on `PORT` and serves `/healthz`.
 
 ## Repositories
 
-- [gothic](https://github.com/metruzanca/gothic): the UI layer.
-- [cathedral](https://github.com/metruzanca/cathedral): the standalone host.
+- [gothic](https://github.com/metruzanca/gothic): the full-stack UI layer.
+- [gothic.run](https://github.com/metruzanca/gothic.run): this site.
+- [cathedral](https://github.com/metruzanca/cathedral): the minimalist host.
 - [laravel-gothic](https://github.com/metruzanca/laravel-gothic): the Laravel Go
   integration behind `/guides/laravel`.

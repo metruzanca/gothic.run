@@ -26,6 +26,7 @@ var testSources = []Source{
 	{Path: "README.md", Route: "/", Title: "Gothic"},
 	{Path: "docs/guide/README.md", Route: "/guide", Title: "Guide", Nav: "Guide"},
 	{Path: "docs/guide/01-quickstart.md", Route: "/guide/quickstart", Title: "Quickstart", Nav: "Guide"},
+	{Path: "docs/guide/06-procedures.md", Route: "/guide/procedures", Title: "Procedures", Nav: "Guide"},
 	{Path: "docs/SYNTAX.md", Route: "/syntax", Title: "Syntax", Nav: "Reference"},
 }
 
@@ -78,8 +79,7 @@ func TestLanding(t *testing.T) {
 		`id="goals"`,
 		`Goals`,
 		`href="/guide/quickstart"`,
-		`https://gothic.run/guides/laravel`,
-		`https://gothic.run/guides/backends`,
+		`href="/guide/procedures"`,
 		`https://github.com/metruzanca/gothic/tree/v0.4.0`,
 		`data-theme-toggle`,
 		`data-copy`,
@@ -88,6 +88,35 @@ func TestLanding(t *testing.T) {
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("landing missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{`id="development"`, `id="ui-kit"`, `href="/guide/long-lists"`, `href="/guide/architecture"`} {
+		if strings.Contains(html, unwanted) {
+			t.Errorf("landing still contains %q", unwanted)
+		}
+	}
+}
+
+func TestProceduresGuide(t *testing.T) {
+	ts := testServer(t, testSite(t))
+	status, html := get(t, ts.URL+"/guide/procedures")
+	if status != http.StatusOK {
+		t.Fatalf("status = %d", status)
+	}
+	html = clean(html)
+	for _, want := range []string{
+		`<h1 id="06-procedures">`,
+		`Declare procedures`,
+		`Call from Update`,
+		`Implement on the server`,
+		`Wire the server`,
+		`ProcedureList`,
+		`same-origin`,
+		`Cathedral`,
+		`Laravel guide`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("procedures guide missing %q", want)
 		}
 	}
 }
@@ -131,7 +160,9 @@ func TestGuidePage(t *testing.T) {
 		`<h2 id="create-a-project">`,
 		`Create a project`,
 		`On this page`,
-		`<blockquote>`,
+		`What happened`,
+		`no virtual DOM`,
+		`gothic dev .`,
 		`go get github.com/metruzanca/gothic`,
 		`class="pager-link pager-prev"`,
 		`class="pager-link pager-next"`,
@@ -344,8 +375,7 @@ func TestTasteDemo(t *testing.T) {
 		`data-gothic-state="app"`,
 		`<script type="module" src="/_gothic/modules/taste_gothic.`,
 		`class="app"`,
-		`Client count: `,
-		`Server count: `,
+		`Count: `,
 		`Hello, gothic`,
 	} {
 		if !strings.Contains(demo, want) {
@@ -361,9 +391,9 @@ func TestTasteDemo(t *testing.T) {
 		t.Fatalf("taste module status = %d", status)
 	}
 	for _, want := range []string{
-		`rpc("IncrementServer")`,
-		`IncrementServerClicked`,
+		`dispatch({tag: "Increment"})`,
 		`case "Increment"`,
+		`text(root, "0", model.Count)`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("taste module missing %q", want)
@@ -373,41 +403,6 @@ func TestTasteDemo(t *testing.T) {
 		if status, body := get(t, ts.URL+path); status != http.StatusOK || body == "" {
 			t.Errorf("GET %s = %d, %d bytes", path, status, len(body))
 		}
-	}
-}
-
-func TestTasteProcedure(t *testing.T) {
-	ts := testServer(t, testSite(t))
-	call := func() string {
-		t.Helper()
-		req, err := http.NewRequest(http.MethodPost, ts.URL+"/_gothic/rpc/IncrementServer", strings.NewReader(`{"args":[]}`))
-		if err != nil {
-			t.Fatal(err)
-		}
-		req.Header.Set("Content-Type", "application/json")
-		res, err := http.DefaultClient.Do(req)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer func() { _ = res.Body.Close() }()
-		body, err := io.ReadAll(res.Body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if res.StatusCode != http.StatusOK {
-			t.Fatalf("procedure status = %d: %s", res.StatusCode, body)
-		}
-		return string(body)
-	}
-	if got := call(); !strings.Contains(got, `"result":1`) {
-		t.Errorf("first server count = %q", got)
-	}
-	if got := call(); !strings.Contains(got, `"result":2`) {
-		t.Errorf("second server count = %q", got)
-	}
-	_, demo := get(t, ts.URL+"/taste")
-	if !strings.Contains(demo, `"ServerCount":2`) {
-		t.Errorf("taste model did not start from the server count")
 	}
 }
 

@@ -38,7 +38,7 @@ this repository instead of the gothic tag.
 
 The landing page detects the code block under the `A taste` heading and embeds
 the live `/taste` counter demo below it. The demo is the real gothic app in
-`taste/` with a client counter and a server procedure; docs pages stay static.
+`taste/` with a client counter; docs pages stay static.
 
 The `Dockerfile` bypasses `make docs`: it copies the pinned module's `README.md`
 and `docs/` from the module cache into the image and copies `pages/` separately.

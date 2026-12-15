@@ -1,4 +1,3 @@
-//go:generate go tool gothic generate ./taste
 //go:generate go tool gothic generate .
 
 package main
@@ -16,7 +15,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/kaugesaar/lucide-go"
@@ -207,10 +205,6 @@ func main() {
 // newMux wires the site on a stdlib mux. gothic is the UI layer; the server is
 // plain net/http, the same way any host mounts the gothic parts.
 func newMux(site *Site) http.Handler {
-	counter := &serverCounter{}
-	registrar := &procedureRegistrar{}
-	taste.RegisterProcedures(registrar, counter)
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -222,8 +216,7 @@ func newMux(site *Site) http.Handler {
 	mux.HandleFunc("GET /gothic-mark.svg", assetHandler("image/svg+xml", markSVG))
 	mux.HandleFunc("GET /og.png", assetHandler("image/png", ogPNG))
 	mux.Handle("GET /_gothic/{path...}", gothic.Assets())
-	mux.Handle("POST /_gothic/rpc/{name}", gothic.RPC(registrar.procedures))
-	mux.HandleFunc("GET /taste", tasteHandler(counter))
+	mux.HandleFunc("GET /taste", tasteHandler())
 	mux.HandleFunc("GET /{path...}", pageHandler(site))
 	return mux
 }
@@ -291,31 +284,15 @@ try {
 </script>`
 )
 
-type serverCounter struct {
-	count atomic.Int64
-}
-
-func (c *serverCounter) IncrementServer(ctx context.Context) (int, error) {
-	return int(c.count.Add(1)), nil
-}
-
-type procedureRegistrar struct {
-	procedures []gothic.Procedure
-}
-
-func (r *procedureRegistrar) RegisterProcedure(procedure gothic.Procedure) {
-	r.procedures = append(r.procedures, procedure)
-}
-
 // tasteHandler serves the live A taste demo as a full gothic app. The docs page
 // embeds it in an iframe, so only this route ships client state and the gothic
 // runtime.
-func tasteHandler(counter *serverCounter) http.HandlerFunc {
+func tasteHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		model := taste.Model{ServerCount: int(counter.count.Load())}
+		model := taste.Model{}
 		doc := gothic.Document{
 			Title:       "A taste · Gothic",
-			Description: "Live counter demo with client state and a server procedure.",
+			Description: "Live counter demo with client state.",
 			SiteName:    "Gothic",
 			Icons:       []gothic.Icon{{Href: "/gothic-mark.svg", Type: "image/svg+xml"}},
 			Styles:      []string{styleHref, tasteStyleHref},

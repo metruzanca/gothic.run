@@ -13,13 +13,6 @@ body {
 	font-size: 1.35rem;
 }
 
-.counters {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 10px;
-}
-
 .app button {
 	padding: 10px 16px;
 	border: 1px solid var(--accent);

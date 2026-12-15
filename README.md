@@ -57,8 +57,7 @@ directory. A plain `go test ./...` needs `make generate` first.
 | `/guide/components` | `docs/guide/03-components.md` |
 | `/guide/routing` | `docs/guide/04-routing.md` |
 | `/guide/browser` | `docs/guide/05-browser.md` |
-| `/guide/long-lists` | `docs/guide/06-long-lists.md` |
-| `/guide/architecture` | `docs/guide/07-architecture.md` |
+| `/guide/procedures` | `docs/guide/06-procedures.md` |
 | `/guides/backends` | `pages/guides/backends.md` |
 | `/guides/laravel` | `pages/guides/laravel.md` |
 | `/syntax` | `docs/SYNTAX.md` |
@@ -106,10 +105,10 @@ drawer, and the table-of-contents scroll highlight, all from the small delegated
 script in `main.go`.
 
 The landing page embeds the live A taste counter from `/taste` below its code
-block. `/taste` is a real gothic app in `taste/` with client state and a server
-procedure, served with `gothic.Assets()` and `gothic.RPC` so the docs pages stay
-static. The generated `app_gothic.js` exists during the build because the gothic
-compiler always writes it, but docs pages never commit, ship, or load it.
+block. `/taste` is a real gothic app in `taste/` with client state, served with
+`gothic.Assets()` so the docs pages stay static. The generated `app_gothic.js`
+exists during the build because the gothic compiler always writes it, but docs
+pages never commit, ship, or load it.
 
 ## Syntax highlighting
 

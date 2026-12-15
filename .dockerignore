@@ -3,5 +3,7 @@ content
 app_gothic.go
 app_gothic.js
 app_components_gothic.js
+taste/taste_gothic.go
+taste/taste_gothic.js
 gothic.run
 *.test

@@ -1,3 +1,4 @@
+//go:generate go tool gothic generate ./taste
 //go:generate go tool gothic generate .
 
 package main

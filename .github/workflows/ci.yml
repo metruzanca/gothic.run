@@ -34,7 +34,7 @@ jobs:
         run: mise exec -- golangci-lint run ./...
 
       - name: Shellcheck
-        run: mise exec -- shellcheck scripts/sync-docs.sh
+        run: mise exec -- shellcheck scripts/sync-docs.sh scripts/check-live.sh
 
       - name: Test
         run: make test

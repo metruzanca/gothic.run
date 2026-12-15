@@ -3,17 +3,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-version="$(go list -m -f '{{.Version}}' github.com/metruzanca/gothic)"
+version="$(go list -m -f '{{.Version}}' github.com/metruzanca/gothic 2>/dev/null || true)"
 if [ -z "$version" ]; then
-	echo "cannot find the pinned gothic version in go.mod" >&2
-	exit 1
+	version="local"
 fi
 
 if [ -n "${GOTHIC_SRC:-}" ]; then
 	src="$GOTHIC_SRC"
 else
-	go mod download github.com/metruzanca/gothic
-	src="$(go list -m -f '{{.Dir}}' github.com/metruzanca/gothic)"
+	src="$(go list -m -f '{{.Dir}}' github.com/metruzanca/gothic 2>/dev/null || true)"
+	if [ -z "$src" ] || [ ! -d "$src/docs" ]; then
+		go mod download github.com/metruzanca/gothic
+		src="$(go list -m -f '{{.Dir}}' github.com/metruzanca/gothic)"
+	fi
 fi
 
 if [ ! -f "$src/README.md" ] || [ ! -d "$src/docs" ]; then

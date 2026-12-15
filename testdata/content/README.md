@@ -170,20 +170,10 @@ end to end. Hosts and examples live in the repositories below.
   sessions, auth, and examples.
 - [laravel-gothic](https://github.com/metruzanca/laravel-gothic): the Laravel Go
   integration.
-- [tree-sitter-gothic](https://github.com/metruzanca/tree-sitter-gothic) and
-  [zed-gothic](https://github.com/metruzanca/zed-gothic): editor support.
 
 ## Editor support
 
-Install the CLI and start the language server:
-
-```sh
-go install github.com/metruzanca/gothic/cmd/gothic@latest
-gothic lsp
-```
-
-The [Zed extension](https://github.com/metruzanca/zed-gothic) bundles syntax
-highlighting and the language server. See [Editor support](docs/EDITORS.md).
+Use standard Go tooling: gopls, gofmt, and your Go editor.
 
 ## Credits
 

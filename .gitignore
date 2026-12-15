@@ -3,3 +3,7 @@
 /app_components_gothic.js
 /content/
 /gothic.run
+
+# local multi-repo workspace
+go.work
+go.work.sum

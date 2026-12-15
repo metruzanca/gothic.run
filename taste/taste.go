@@ -2,7 +2,7 @@ package taste
 
 import (
 	"github.com/metruzanca/gothic"
-	. "github.com/metruzanca/gothic/html" //nolint:staticcheck // Mirrors the README example.
+	. "github.com/metruzanca/gothic/html"
 )
 
 type Model struct {

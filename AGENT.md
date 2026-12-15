@@ -45,8 +45,7 @@ Keep the two paths in sync when adding a root.
 - Use absolute site routes for internal links (`/guide/quickstart`, `/syntax`).
   Relative links resolve against the source path, and a `pages/` file has no
   sibling in the pinned docs.
-- Use `templ` fences for gothic apps. The highlighter splits the Go prelude
-  from the view at the first top-level `view` line.
+- Use `go` fences for gothic apps.
 - Do not claim features that do not exist. The Laravel guide notes the
   pre-release status. Check snippets against the current gothic and
   laravel-gothic APIs before publishing.

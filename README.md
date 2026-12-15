@@ -10,7 +10,7 @@ the landing page and every file under `docs/` as a route. Site-owned pages,
 such as the backend and Laravel guides, live under `pages/` and are copied into
 `content/` after the sync. A stdlib markdown parser in `markdown/` turns
 headings, paragraphs, lists, tables, quotes, and fenced code into the block
-model that `app.gth` renders.
+model that `app.go` renders.
 
 The landing page leads with the positioning: gothic is the UI part of a
 full-stack Go app, the pieces you would otherwise use Next.js for, and you add

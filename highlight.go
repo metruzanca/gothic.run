@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"html"
-	"regexp"
 	"strings"
 
 	"github.com/alecthomas/chroma/v2"
@@ -19,8 +18,6 @@ var lexerAliases = map[string]string{
 	"console": "bash",
 }
 
-var viewStart = regexp.MustCompile(`(?m)^view[ \t]+[A-Za-z_]`)
-
 var highlightFormatter = chromahtml.New(
 	chromahtml.WithClasses(true),
 	chromahtml.PreventSurroundingPre(true),
@@ -30,34 +27,11 @@ var highlightFormatter = chromahtml.New(
 // languages fall back to escaped plain text.
 func highlight(code, lang string) string {
 	name := strings.ToLower(strings.TrimSpace(lang))
-	if name == "templ" || name == "gth" {
-		return highlightTempl(code)
-	}
 	if alias, ok := lexerAliases[name]; ok {
 		name = alias
 	}
 	if name == "" {
 		return html.EscapeString(code)
-	}
-	return highlightChunk(code, name)
-}
-
-// highlightTempl highlights the Go prelude with the Go lexer and the views
-// with the HTML lexer. Gothic is not a Go template, so Chroma has no lexer for
-// the whole file.
-func highlightTempl(code string) string {
-	if match := viewStart.FindStringIndex(code); match != nil {
-		return highlightTemplChunk(code[:match[0]], "go") + highlightTemplChunk(code[match[0]:], "html")
-	}
-	if strings.HasPrefix(strings.TrimSpace(code), "package ") {
-		return highlightTemplChunk(code, "go")
-	}
-	return highlightTemplChunk(code, "html")
-}
-
-func highlightTemplChunk(code, name string) string {
-	if strings.TrimSpace(code) == "" {
-		return code
 	}
 	return highlightChunk(code, name)
 }

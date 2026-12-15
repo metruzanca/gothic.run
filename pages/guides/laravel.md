@@ -40,14 +40,15 @@ generated modules at `/_gothic/`.
 
 ### 2. Write the app
 
-```templ
-// app.gth
+```go
+// app.go
 package main
 
 import (
 	"context"
 
 	"github.com/metruzanca/gothic"
+	"github.com/metruzanca/gothic/html"
 )
 
 type Model struct {
@@ -85,14 +86,17 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	return m, nil
 }
 
-view App(model Model) {
-	<div>
-		<button onclick={ IncrementClicked{} }>Increment</button>
-		<p>Count: { model.Count }</p>
-		if model.Error != "" {
-			<p>{ model.Error }</p>
-		}
-	</div>
+func (m Model) View() gothic.Component { return App(m) }
+
+func App(model Model) gothic.Component {
+	return html.Div(
+		nil,
+		html.Button(html.Attrs{html.OnClick(IncrementClicked{})}, html.Static("Increment")),
+		html.P(nil, html.Static("Count: "), html.Text(model.Count)),
+		html.If(model.Error != "",
+			html.P(nil, html.Text(model.Error)),
+		),
+	)
 }
 ```
 
@@ -151,7 +155,7 @@ go run .
 ```
 
 `go generate` runs the gothic compiler and writes `app_gothic.go` and
-`app_gothic.js` next to `app.gth`. Commit both files. The generated Go embeds
+`app_gothic.js` next to `app.go`. Commit both files. The generated Go embeds
 the JavaScript with `//go:embed`, so it must exist at build time.
 
 Open the app, click the button, and the procedure runs as a Laravel route.
@@ -380,7 +384,7 @@ Add the generator to the app:
 //go:generate go run github.com/metruzanca/gothic/cmd/gothic generate .
 ```
 
-Run Laravel's serve command as usual. After changing a `.gth` file, run
+Run Laravel's serve command as usual. After changing a view file, run
 `go generate ./...` and restart the server so it picks up the new Go.
 
 There is no watch mode yet. `gothic dev` belongs to the standalone

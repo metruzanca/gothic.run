@@ -197,9 +197,6 @@ func TestHighlight(t *testing.T) {
 	if got := highlight("<div>", ""); got != "&lt;div&gt;" {
 		t.Errorf("plain fallback = %q", got)
 	}
-	if got := highlight("<div>", "templ"); !strings.Contains(got, `class="p"`) {
-		t.Errorf("templ alias did not highlight html: %s", got)
-	}
 	rendered := string(chromaCSS())
 	for _, want := range []string{`.chroma`, `:root[data-theme="dark"] .chroma`, `prefers-color-scheme: dark`} {
 		if !strings.Contains(rendered, want) {

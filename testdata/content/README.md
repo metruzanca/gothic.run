@@ -171,10 +171,6 @@ end to end. Hosts and examples live in the repositories below.
 - [laravel-gothic](https://github.com/metruzanca/laravel-gothic): the Laravel Go
   integration.
 
-## Editor support
-
-Use standard Go tooling: gopls, gofmt, and your Go editor.
-
 ## Credits
 
 The gothic logo mark and wordmark are by [Mackenzie Child](https://mackenziechild.me)
@@ -197,7 +193,6 @@ Reference:
 
 - [Modules](docs/MODULES.md)
 - [Syntax](docs/SYNTAX.md)
-- [Editor support](docs/EDITORS.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)
 - [Roadmap](docs/PLAN.md)
 - [Pitch](docs/PITCH.md)

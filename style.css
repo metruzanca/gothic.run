@@ -448,6 +448,8 @@ button {
 	overflow-x: auto;
 	font-size: 13.5px;
 	line-height: 1.6;
+	tab-size: 4;
+	-moz-tab-size: 4;
 }
 
 .code pre code {
@@ -456,6 +458,11 @@ button {
 	background: none;
 	font-size: 1em;
 	white-space: pre;
+}
+
+.code pre code.chroma {
+	background: transparent !important;
+	color: inherit !important;
 }
 
 .code .chroma .err {

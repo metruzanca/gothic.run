@@ -37,14 +37,19 @@ links back to the matching tag or commit.
 
 ```sh
 make docs       # sync README.md and docs/ into content/
-make generate   # generate app_gothic.go and app_gothic.js
+make generate   # clear generated artifacts, then run go generate ./...
 make run        # generate, sync, and serve on :8080 (PORT=... to change)
 make test       # generate, sync, then go test ./...
+
+mise run check
+mise run check-live
 ```
 
-`content/` and the generated files are gitignored. Tests use `testdata/content`,
-so `make test` works without a clone. Set `DOCS_DIR` to serve a different
-directory. A plain `go test ./...` needs `make generate` first.
+`make generate` removes generated view artifacts before regenerating so local
+checks match a clean build. `content/` and the generated files are gitignored.
+Tests use `testdata/content`, so `make test` works without a clone. Set
+`DOCS_DIR` to serve a different directory. A plain `go test ./...` needs
+`mise run generate` first.
 
 ## Routes
 
@@ -95,7 +100,8 @@ Dockerfile copies them into the image.
 
 Railway builds the `Dockerfile` from the repository root. The image contains the
 binary and the markdown for the pinned release. The service listens on `PORT`
-(8080), serves `/healthz`, and is exposed at <https://gothic.run>.
+(8080), serves `/healthz`, and is exposed at <https://gothic.run>. After a
+deploy, `mise run check-live` verifies the health check and key routes.
 
 There is no database or session. Docs pages are rendered by the generated
 gothic view and then returned as static HTML: `staticHTML` removes the hydration

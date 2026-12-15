@@ -60,15 +60,27 @@ Keep the two paths in sync when adding a root.
 mise run check
 ```
 
-The task formats with goimports, lints, shellchecks the sync script, and runs
-`make test`. `TestInternalLinks` crawls every source route and fails on an
-internal link that is not 200, so it needs synced content. CI runs the same
-checks plus `docker build`.
+The task formats with goimports, lints, shellchecks the sync and live-check
+scripts, and runs `make test`. `make generate` deletes generated view artifacts
+first so every check exercises a clean generation, matching the Docker build.
+`TestInternalLinks` crawls every source route and fails on an internal link that
+is not 200, so it needs synced content. CI runs the same checks plus
+`docker build`.
 
 ## Deploy
 
 A push to `main` deploys through Railway, which builds the `Dockerfile`. The
 service listens on `PORT` and serves `/healthz`.
+
+After pushing, verify the latest Railway deployment reaches `SUCCESS`. If it
+fails, check the build logs or deployment diagnosis. Then run:
+
+```sh
+mise run check-live
+```
+
+This checks `/healthz`, `/`, `/taste`, `/guide/quickstart`, and
+`/guide/procedures` on the deployed site.
 
 ## Repositories
 

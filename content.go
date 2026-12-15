@@ -87,6 +87,8 @@ type Page struct {
 	Next        NavLink
 	HasPrev     bool
 	HasNext     bool
+	HasDemo     bool
+	DemoAfter   int
 }
 
 // Site is every page plus navigation state.
@@ -142,6 +144,10 @@ func newSite(fsys fs.FS, list []Source, ref string) (*Site, error) {
 			if block.Kind == markdown.KindCode {
 				page.Code[i] = highlight(block.Code, block.Lang)
 			}
+		}
+		if index, ok := tasteDemoBlock(page.Doc); ok {
+			page.HasDemo = true
+			page.DemoAfter = index
 		}
 	}
 
@@ -236,6 +242,8 @@ func (s *Site) ModelAt(route string) (Model, bool) {
 		NextHref:    page.Next.Href,
 		HasEdit:     true,
 		EditURL:     page.EditURL,
+		HasDemo:     page.HasDemo,
+		DemoAfter:   page.DemoAfter,
 		Version:     s.Ref,
 		VersionURL:  repoURL + "/tree/" + s.Ref,
 		RepoURL:     repoURL,
@@ -271,6 +279,22 @@ func (s *Site) notFound() Model {
 		RepoURL:     repoURL,
 		NotFound:    true,
 	}
+}
+
+// tasteDemoBlock finds the code block under the "A taste" heading so the
+// landing page can render the live demo directly below it.
+func tasteDemoBlock(doc markdown.Document) (int, bool) {
+	inTaste := false
+	for i, block := range doc.Blocks {
+		if block.Kind == markdown.KindHeading {
+			inTaste = markdown.Plain(block.Spans) == "A taste"
+			continue
+		}
+		if inTaste && block.Kind == markdown.KindCode {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 func cleanRoute(route string) string {

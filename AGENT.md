@@ -36,6 +36,10 @@ sidebar group. The order of `sources` drives the sidebar and the previous and
 next links. Set `Local: true` on a `pages/` source so its edit link points at
 this repository instead of the gothic tag.
 
+The landing page detects the code block under the `A taste` heading and embeds
+the live `/taste` counter demo below it. The demo is the real gothic app in
+`taste/` with a client counter and a server procedure; docs pages stay static.
+
 The `Dockerfile` bypasses `make docs`: it copies the pinned module's `README.md`
 and `docs/` from the module cache into the image and copies `pages/` separately.
 Keep the two paths in sync when adding a root.

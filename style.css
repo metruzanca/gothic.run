@@ -470,6 +470,46 @@ button {
 	background: transparent !important;
 }
 
+/* Live demo */
+
+.demo {
+	margin: 0 0 20px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--surface);
+	overflow: hidden;
+	box-shadow: var(--shadow);
+}
+
+.demo-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 7px 14px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface-2);
+	color: var(--muted);
+	font-size: 12px;
+	letter-spacing: 0.02em;
+}
+
+.demo-open {
+	color: var(--muted);
+}
+
+.demo-open:hover {
+	color: var(--accent);
+}
+
+.demo-frame {
+	display: block;
+	width: 100%;
+	height: 210px;
+	border: 0;
+	background: var(--bg);
+}
+
 /* Tables */
 
 .table-wrap {
@@ -609,6 +649,13 @@ button {
 .toc-item a:hover {
 	color: var(--accent);
 	text-decoration: none;
+}
+
+.toc-item a.active {
+	border-radius: 0 6px 6px 0;
+	background: var(--accent-soft);
+	color: var(--accent);
+	font-weight: 600;
 }
 
 .toc-sub a {

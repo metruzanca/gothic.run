@@ -15,14 +15,19 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/kaugesaar/lucide-go"
 	"github.com/metruzanca/gothic"
+	"github.com/metruzanca/gothic.run/taste"
 )
 
 //go:embed style.css
 var baseCSS []byte
+
+//go:embed taste/style.css
+var tasteCSS []byte
 
 //go:embed assets/gothic-wordmark.svg
 var wordmarkSVG []byte
@@ -36,10 +41,11 @@ var ogPNG []byte
 // Asset URLs carry a content hash so a deploy is never served a stale
 // stylesheet or social card from the Railway edge cache.
 var (
-	styleCSS     = append(append([]byte{}, chromaCSS()...), baseCSS...)
-	styleHref    = assetHref("/style.css", styleCSS)
-	wordmarkHref = assetHref("/gothic-wordmark.svg", wordmarkSVG)
-	ogImageHref  = assetHref("/og.png", ogPNG)
+	styleCSS       = append(append([]byte{}, chromaCSS()...), baseCSS...)
+	styleHref      = assetHref("/style.css", styleCSS)
+	tasteStyleHref = assetHref("/taste.css", tasteCSS)
+	wordmarkHref   = assetHref("/gothic-wordmark.svg", wordmarkSVG)
+	ogImageHref    = assetHref("/og.png", ogPNG)
 )
 
 func assetHref(path string, data []byte) string {
@@ -62,6 +68,9 @@ const headScript = `<script>
 	const setTheme = (value) => {
 		root.dataset.theme = value;
 		try { localStorage.setItem('gothic-theme', value); } catch (error) {}
+		document.querySelectorAll('iframe').forEach((frame) => {
+			try { frame.contentDocument.documentElement.dataset.theme = value; } catch (error) {}
+		});
 	};
 
 	document.addEventListener('click', (event) => {
@@ -109,6 +118,66 @@ const headScript = `<script>
 		const toggle = document.querySelector('[data-nav-toggle]');
 		if (toggle) toggle.setAttribute('aria-expanded', 'false');
 	});
+
+	const onReady = (fn) => {
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', fn, { once: true });
+		} else {
+			fn();
+		}
+	};
+
+	onReady(() => {
+		const syncFrameTheme = (frame) => {
+			try {
+				const current = root.dataset.theme || (media.matches ? 'dark' : 'light');
+				frame.contentDocument.documentElement.dataset.theme = current;
+			} catch (error) {}
+		};
+		document.querySelectorAll('iframe').forEach((frame) => {
+			frame.addEventListener('load', () => syncFrameTheme(frame));
+			syncFrameTheme(frame);
+		});
+
+		const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]')).map((link) => {
+			let id = link.getAttribute('href').slice(1);
+			try { id = decodeURIComponent(id); } catch (error) {}
+			return { link, heading: document.getElementById(id) };
+		}).filter((item) => item.heading);
+
+		if (!tocLinks.length) return;
+
+		let scheduled = 0;
+		const syncToc = () => {
+			scheduled = 0;
+			const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+			let current = tocLinks[0];
+			if (atBottom) {
+				current = tocLinks[tocLinks.length - 1];
+			} else {
+				for (const item of tocLinks) {
+					if (item.heading.getBoundingClientRect().top <= 112) current = item;
+				}
+			}
+			for (const item of tocLinks) {
+				const active = item === current;
+				item.link.classList.toggle('active', active);
+				if (active) {
+					item.link.setAttribute('aria-current', 'location');
+				} else {
+					item.link.removeAttribute('aria-current');
+				}
+			}
+		};
+		const scheduleToc = () => {
+			if (!scheduled) scheduled = requestAnimationFrame(syncToc);
+		};
+		window.addEventListener('scroll', scheduleToc, { passive: true });
+		window.addEventListener('resize', scheduleToc);
+		window.addEventListener('hashchange', scheduleToc);
+		window.addEventListener('load', scheduleToc);
+		syncToc();
+	});
 })();
 </script>`
 
@@ -137,15 +206,23 @@ func main() {
 // newMux wires the site on a stdlib mux. gothic is the UI layer; the server is
 // plain net/http, the same way any host mounts the gothic parts.
 func newMux(site *Site) http.Handler {
+	counter := &serverCounter{}
+	registrar := &procedureRegistrar{}
+	taste.RegisterProcedures(registrar, counter)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		_, _ = io.WriteString(w, `{"status":"ok"}`)
 	})
 	mux.HandleFunc("GET /style.css", assetHandler("text/css; charset=utf-8", styleCSS))
+	mux.HandleFunc("GET /taste.css", assetHandler("text/css; charset=utf-8", tasteCSS))
 	mux.HandleFunc("GET /gothic-wordmark.svg", assetHandler("image/svg+xml", wordmarkSVG))
 	mux.HandleFunc("GET /gothic-mark.svg", assetHandler("image/svg+xml", markSVG))
 	mux.HandleFunc("GET /og.png", assetHandler("image/png", ogPNG))
+	mux.Handle("GET /_gothic/{path...}", gothic.Assets())
+	mux.Handle("POST /_gothic/rpc/{name}", gothic.RPC(registrar.procedures))
+	mux.HandleFunc("GET /taste", tasteHandler(counter))
 	mux.HandleFunc("GET /{path...}", pageHandler(site))
 	return mux
 }
@@ -202,6 +279,61 @@ var (
 	gothicDataAttrs = regexp.MustCompile(` data-gothic-[a-z0-9-]+="[^"]*"`)
 	codeSlot        = regexp.MustCompile(`(?s)<code[^>]*data-code="([0-9]+)"[^>]*></code>`)
 )
+
+const (
+	tasteModuleURL = "/_gothic/modules/taste_gothic.js"
+	tasteTheme     = `<script>
+try {
+	const saved = localStorage.getItem('gothic-theme');
+	if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+} catch (error) {}
+</script>`
+)
+
+type serverCounter struct {
+	count atomic.Int64
+}
+
+func (c *serverCounter) IncrementServer(ctx context.Context) (int, error) {
+	return int(c.count.Add(1)), nil
+}
+
+type procedureRegistrar struct {
+	procedures []gothic.Procedure
+}
+
+func (r *procedureRegistrar) RegisterProcedure(procedure gothic.Procedure) {
+	r.procedures = append(r.procedures, procedure)
+}
+
+// tasteHandler serves the live A taste demo as a full gothic app. The docs page
+// embeds it in an iframe, so only this route ships client state and the gothic
+// runtime.
+func tasteHandler(counter *serverCounter) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		model := taste.Model{ServerCount: int(counter.count.Load())}
+		doc := gothic.Document{
+			Title:       "A taste · Gothic",
+			Description: "Live counter demo with client state and a server procedure.",
+			SiteName:    "Gothic",
+			Icons:       []gothic.Icon{{Href: "/gothic-mark.svg", Type: "image/svg+xml"}},
+			Styles:      []string{styleHref, tasteStyleHref},
+			ExtraHead:   tasteTheme,
+		}
+		body := gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+			ctx = gothic.WithAppRenderInfo(ctx, gothic.AppRenderInfo{
+				Model:     model,
+				ModuleURL: tasteModuleURL,
+			})
+			return model.View().Render(ctx, w)
+		})
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		if err := gothic.WriteDocument(w, r, doc, body); err != nil {
+			log.Printf("render /taste: %v", err)
+		}
+	}
+}
 
 // staticHTML renders a gothic view and removes the hydration payload, module
 // script, and bookkeeping markers. The docs site has no client state, so every

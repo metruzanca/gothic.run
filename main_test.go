@@ -314,3 +314,120 @@ func TestInternalLinks(t *testing.T) {
 		}
 	}
 }
+
+func TestTasteDemo(t *testing.T) {
+	site := testSite(t)
+	ts := testServer(t, site)
+	status, home := get(t, ts.URL+"/")
+	if status != http.StatusOK {
+		t.Fatalf("landing status = %d", status)
+	}
+	if !strings.Contains(home, `class="demo"`) || !strings.Contains(home, `src="/taste"`) {
+		t.Fatalf("landing missing live demo embed")
+	}
+	codeAt := strings.Index(home, `class="code"`)
+	demoAt := strings.Index(home, `class="demo"`)
+	componentsAt := strings.Index(home, `id="components"`)
+	if codeAt < 0 || demoAt < codeAt || (componentsAt >= 0 && demoAt > componentsAt) {
+		t.Errorf("demo is not rendered below the A taste code block")
+	}
+	if strings.Contains(home, `<script type="module"`) {
+		t.Errorf("docs landing page should not ship a gothic module script")
+	}
+
+	status, demo := get(t, ts.URL+"/taste")
+	if status != http.StatusOK {
+		t.Fatalf("taste status = %d", status)
+	}
+	for _, want := range []string{
+		`<!doctype html>`,
+		`data-gothic-state="app"`,
+		`<script type="module" src="/_gothic/modules/taste_gothic.`,
+		`class="app"`,
+		`Client count: `,
+		`Server count: `,
+		`Hello, gothic`,
+	} {
+		if !strings.Contains(demo, want) {
+			t.Errorf("taste page missing %q", want)
+		}
+	}
+	moduleSrc := regexp.MustCompile(`<script type="module" src="([^"]+)"`).FindStringSubmatch(demo)
+	if moduleSrc == nil {
+		t.Fatal("taste page missing module script")
+	}
+	status, js := get(t, ts.URL+moduleSrc[1])
+	if status != http.StatusOK {
+		t.Fatalf("taste module status = %d", status)
+	}
+	for _, want := range []string{
+		`rpc("IncrementServer")`,
+		`IncrementServerClicked`,
+		`case "Increment"`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("taste module missing %q", want)
+		}
+	}
+	for _, path := range []string{"/_gothic/runtime.js", "/taste.css"} {
+		if status, body := get(t, ts.URL+path); status != http.StatusOK || body == "" {
+			t.Errorf("GET %s = %d, %d bytes", path, status, len(body))
+		}
+	}
+}
+
+func TestTasteProcedure(t *testing.T) {
+	ts := testServer(t, testSite(t))
+	call := func() string {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodPost, ts.URL+"/_gothic/rpc/IncrementServer", strings.NewReader(`{"args":[]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = res.Body.Close() }()
+		body, err := io.ReadAll(res.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res.StatusCode != http.StatusOK {
+			t.Fatalf("procedure status = %d: %s", res.StatusCode, body)
+		}
+		return string(body)
+	}
+	if got := call(); !strings.Contains(got, `"result":1`) {
+		t.Errorf("first server count = %q", got)
+	}
+	if got := call(); !strings.Contains(got, `"result":2`) {
+		t.Errorf("second server count = %q", got)
+	}
+	_, demo := get(t, ts.URL+"/taste")
+	if !strings.Contains(demo, `"ServerCount":2`) {
+		t.Errorf("taste model did not start from the server count")
+	}
+}
+
+func TestTOCSpy(t *testing.T) {
+	ts := testServer(t, testSite(t))
+	status, html := get(t, ts.URL+"/guide/quickstart")
+	if status != http.StatusOK {
+		t.Fatalf("guide status = %d", status)
+	}
+	for _, want := range []string{
+		`document.querySelectorAll('.toc a[href^="#"]')`,
+		`classList.toggle('active', active)`,
+		`aria-current`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("page missing TOC spy %q", want)
+		}
+	}
+	_, css := get(t, ts.URL+"/style.css")
+	if !strings.Contains(css, `.toc-item a.active`) {
+		t.Errorf("stylesheet missing active TOC style")
+	}
+}

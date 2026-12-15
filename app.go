@@ -23,6 +23,8 @@ type Model struct {
 	NextHref    string
 	HasEdit     bool
 	EditURL     string
+	HasDemo     bool
+	DemoAfter   int
 	Version     string
 	VersionURL  string
 	RepoURL     string
@@ -36,7 +38,9 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 }
 
 type MarkdownProps struct {
-	Blocks []markdown.Block
+	Blocks    []markdown.Block
+	HasDemo   bool
+	DemoAfter int
 }
 
 type SpansProps struct {
@@ -129,6 +133,30 @@ func Markdown(props MarkdownProps) gothic.Component {
 									),
 								),
 							),
+						),
+					),
+					html.If(props.HasDemo && i == props.DemoAfter,
+						html.Div(
+							html.Attrs{html.Class("demo")},
+							html.Div(
+								html.Attrs{html.Class("demo-head")},
+								html.Span(nil, html.Static("Live preview")),
+								html.A(
+									html.Attrs{
+										html.Class("demo-open"),
+										html.Attr("href", "/taste"),
+										html.Attr("target", "_blank"),
+										html.Attr("rel", "noopener"),
+									},
+									html.Static("Open full page"),
+								),
+							),
+							html.Tag("iframe", html.Attrs{
+								html.Class("demo-frame"),
+								html.Attr("src", "/taste"),
+								html.Attr("title", "Live preview of the A taste app"),
+								html.Attr("loading", "lazy"),
+							}),
 						),
 					),
 				),
@@ -256,7 +284,11 @@ func App(model Model) gothic.Component {
 				html.Attrs{html.Class("main"), html.Attr("id", "content")},
 				html.Div(
 					html.Attrs{html.Class("page")},
-					Markdown(MarkdownProps{Blocks: model.Doc.Blocks}),
+					Markdown(MarkdownProps{
+						Blocks:    model.Doc.Blocks,
+						HasDemo:   model.HasDemo,
+						DemoAfter: model.DemoAfter,
+					}),
 					html.If(model.HasPrev || model.HasNext,
 						html.Nav(
 							html.Attrs{html.Class("pager"), html.Attr("aria-label", "Pagination")},

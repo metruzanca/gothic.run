@@ -11,9 +11,10 @@ The landing page must make the integration model obvious before anything else:
 gothic is the UI part of a full-stack Go app, the pieces you would otherwise
 use Next.js for (server rendering, hydration, client state, typed server
 functions, documents, assets), and you add it to the backend you already run.
-Name the three paths: Laravel Go through laravel-gothic, Cathedral as the
-in-house minimalist host, and your own chi or `net/http` backend. Never describe
-gothic as batteries-included or as a framework you swap your server for.
+Name the two paths: Laravel Go through `gothic/laravel` when you want sessions,
+auth, and framework conventions handled, or your own chi or `net/http` backend
+when you want a minimal Go stack. Never describe gothic as batteries-included or
+as a framework you swap your server for.
 
 ## Content
 
@@ -52,7 +53,7 @@ Keep the two paths in sync when adding a root.
 - Use `go` fences for gothic apps.
 - Do not claim features that do not exist. The Laravel guide notes the
   pre-release status. Check snippets against the current gothic and
-  laravel-gothic APIs before publishing.
+  Laravel adapter APIs before publishing.
 
 ## Verification
 
@@ -86,6 +87,5 @@ This checks `/healthz`, `/`, `/taste`, `/guide/quickstart`, and
 
 - [gothic](https://github.com/metruzanca/gothic): the full-stack UI layer.
 - [gothic.run](https://github.com/metruzanca/gothic.run): this site.
-- [cathedral](https://github.com/metruzanca/cathedral): the minimalist host.
-- [laravel-gothic](https://github.com/metruzanca/laravel-gothic): the Laravel Go
-  integration behind `/guides/laravel`.
+- [laravel](https://github.com/metruzanca/gothic/tree/main/laravel): the
+  Laravel Go adapter behind `/guides/laravel`.

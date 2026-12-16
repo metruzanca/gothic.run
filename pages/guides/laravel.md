@@ -1,12 +1,12 @@
 # Laravel
 
-[laravel-gothic](https://github.com/metruzanca/laravel-gothic) runs a gothic app
+[gothic/laravel](https://github.com/metruzanca/gothic/tree/main/laravel) runs a gothic app
 inside a [Laravel Go](https://laravel.com/go) application. gothic renders the
 view, hydrates it in the browser, and runs the update loop. Laravel keeps the
 parts it already owns: routes, middleware, sessions, CSRF, validation, models,
 queues, mail, and the HTML shell.
 
-The integration is pre-release. `laravel-gothic` pins a pseudo-version of gothic
+The integration is pre-release. `gothic/laravel` pins a pseudo-version of gothic
 `main` while the split settles, so installs follow `main` rather than a tagged
 release.
 
@@ -15,7 +15,7 @@ release.
 ### 1. Install the package
 
 ```sh
-go get github.com/metruzanca/laravel-gothic
+go get github.com/metruzanca/gothic/laravel@main
 ```
 
 Add the package in `bootstrap/app.go`:
@@ -24,19 +24,19 @@ Add the package in `bootstrap/app.go`:
 package bootstrap
 
 import (
-	gothic "github.com/metruzanca/laravel-gothic"
+	gothiclaravel "github.com/metruzanca/gothic/laravel"
 	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
 	return laravel.Options{
-		Packages: []laravel.Package{gothic.New()},
+		Packages: []laravel.Package{gothiclaravel.New()},
 	}
 }
 ```
 
-`gothic.New()` registers the packaged layout and serves the client runtime and
-generated modules at `/_gothic/`.
+`gothiclaravel.New()` registers the packaged layout and serves the client
+runtime and generated modules at `/_gothic/`.
 
 ### 2. Write the app
 
@@ -107,7 +107,7 @@ package main
 import (
 	"context"
 
-	gothic "github.com/metruzanca/laravel-gothic"
+	gothiclaravel "github.com/metruzanca/gothic/laravel"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/head"
@@ -118,7 +118,7 @@ import (
 type procedures struct{}
 
 func (procedures) Increment(ctx context.Context) (int, error) {
-	session := gothic.Session(ctx)
+	session := gothiclaravel.Session(ctx)
 	count, _ := session.Value[int]("count")
 	count++
 	session.Put("count", count)
@@ -127,17 +127,17 @@ func (procedures) Increment(ctx context.Context) (int, error) {
 
 func page(r *web.Request) *web.Response {
 	head.Merge(r.Context(), head.Head{Title: "Counter"})
-	return gothic.Page(r, Model{})
+	return gothiclaravel.Page(r, Model{})
 }
 
 func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/{path...}", page)
-	RegisterProcedures(gothic.NewRegistrar(route), procedures{})
+	RegisterProcedures(gothiclaravel.NewRegistrar(route), procedures{})
 }
 
 func main() {
 	laravel.Run(laravel.Options{
-		Packages: []laravel.Package{gothic.New()},
+		Packages: []laravel.Package{gothiclaravel.New()},
 		Routes:   laravel.Routes{Web: routes, Health: "/up"},
 	})
 }
@@ -161,7 +161,7 @@ Open the app, click the button, and the procedure runs as a Laravel route.
 | Layer | Owns |
 |---|---|
 | Laravel | Routing, middleware, sessions, CSRF, models, validation, mail, queues, `head` metadata |
-| laravel-gothic | The page response, the packaged layout, the procedure routes, the request bridge |
+| gothic/laravel | The page response, the packaged layout, the procedure routes, the request bridge |
 | gothic | The model, the view, hydration, the update loop, the client runtime, generated modules |
 
 Laravel decides who may see a page and what data it has. gothic decides how the
@@ -169,8 +169,8 @@ page looks and how it changes in the browser.
 
 ### The two gothic packages
 
-The app file imports the core package for `Cmd`, `Msg`, `RPCService`, and the
-rest of the compiler surface:
+The app file imports the core package for `Model`, `Msg`, `Cmd`, `RPCService`,
+and the rest of the compiler surface:
 
 ```go
 import "github.com/metruzanca/gothic"
@@ -180,31 +180,30 @@ Route and handler files import the adapter for `Page`, `NewRegistrar`, and the
 request helpers:
 
 ```go
-import gothic "github.com/metruzanca/laravel-gothic"
+import "github.com/metruzanca/gothic/laravel"
 ```
 
-Both packages are named `gothic`. They live in different files and never need to
-be imported together. A future release will collapse them into one identifier
-for Laravel apps.
+The adapter package is named `gothiclaravel`, so it sits cleanly beside
+`laravel "go.laravel.com"` and the core `gothic` package.
 
 ## Pages and the layout
 
-`gothic.Page` takes the Laravel request and a gothic model. It builds the client
+`gothiclaravel.Page` takes the Laravel request and a gothic model. It builds the client
 config from the session and the CSRF token, renders the app markup, and returns
 a Laravel view response:
 
 ```go
 func page(r *web.Request) *web.Response {
 	head.Merge(r.Context(), head.Head{Title: "Todos"})
-	return gothic.Page(r, Model{Items: todos.list(r.Session().ID())})
+	return gothiclaravel.Page(r, Model{Items: todos.list(r.Session().ID())})
 }
 ```
 
-When a page has typed props, name it and let a builder turn the props into the
-model:
+When a page has typed props, name it with `gothic.PageProps` and let a builder
+turn the props into the model:
 
 ```go
-return gothic.PageWithProps(r, gothic.PageProps{
+return gothiclaravel.PageWithProps(r, gothic.PageProps{
 	Name:  "posts.show",
 	Props: PostProps{Post: post},
 }, buildModel)
@@ -235,11 +234,11 @@ or create `resources/views/vendor/gothic/app.html`. The copy owns the wrapper:
 keep `{{head}}` and `{{.Markup}}` and add navigation, scripts, or classes around
 them.
 
-If the app already has a layout, skip `gothic.Page` and render the markup into
+If the app already has a layout, skip `gothiclaravel.Page` and render the markup into
 it:
 
 ```go
-markup, err := gothic.Markup(r, Model{})
+markup, err := gothiclaravel.Markup(r, Model{})
 if err != nil {
 	return web.Fail(err)
 }
@@ -257,7 +256,7 @@ hydration:
 ```go
 func page(r *web.Request) *web.Response {
 	items := todos.list(r.Session().ID())
-	return gothic.Page(r, Model{Items: items})
+	return gothiclaravel.Page(r, Model{Items: items})
 }
 ```
 
@@ -271,7 +270,7 @@ registrar, and the adapter mounts one `POST /_gothic/rpc/<name>` route per
 procedure in the web group:
 
 ```go
-RegisterProcedures(gothic.NewRegistrar(route), procedures{})
+RegisterProcedures(gothiclaravel.NewRegistrar(route), procedures{})
 ```
 
 Each procedure gets the session, CSRF protection, Laravel's error handling, and
@@ -298,29 +297,29 @@ func (f *AddArgs) Rules() validation.Rules {
 func (procedures) Add(ctx context.Context, args AddArgs) (Item, error) {
 	text := strings.TrimSpace(args.Text)
 	if text == "" {
-		return Item{}, gothic.Invalid("invalid_argument", "write something first", map[string]string{
+		return Item{}, gothiclaravel.Invalid("invalid_argument", "write something first", map[string]string{
 			"text": "required",
 		})
 	}
-	return todos.add(gothic.Session(ctx).ID(), text), nil
+	return todos.add(gothiclaravel.Session(ctx).ID(), text), nil
 }
 ```
 
-`gothic.Session(ctx)` returns the session for the request.
-`gothic.User[models.User](ctx)` returns the authenticated user, or `nil` for a
+`gothiclaravel.Session(ctx)` returns the session for the request.
+`gothiclaravel.User[models.User](ctx)` returns the authenticated user, or `nil` for a
 guest. To link to a named Laravel route, use
-`gothic.RouteURL(ctx, "posts.show", "post", &post)`. `User` requires the auth middleware that loads the user, so use it only
+`gothiclaravel.RouteURL(ctx, "posts.show", "post", &post)`. `User` requires the auth middleware that loads the user, so use it only
 on routes that have it.
 
 ### Errors
 
 A failed `Rules` check returns a `422` with Laravel's field messages in
-`fields`. Return `gothic.Invalid` for errors that are not field validation, or
-any `*gothic.Error` to pick the status, the machine code, and per-field
+`fields`. Return `gothiclaravel.Invalid` for errors that are not field validation, or
+any `*gothiclaravel.Error` to pick the status, the machine code, and per-field
 messages:
 
 ```go
-return Item{}, &gothic.Error{
+return Item{}, &gothiclaravel.Error{
 	Status:  http.StatusConflict,
 	Code:    "already_exists",
 	Message: "that item is already on the list",
@@ -368,7 +367,7 @@ The page config carries Laravel's session token, and the client sends it as
 calls pass the web group's protection. Same-origin fetches also pass the
 `Sec-Fetch-Site` check, and the header is the second line of defense.
 
-`gothic.New()` serves the runtime and generated modules from `/_gothic/` in the
+`gothiclaravel.New()` serves the runtime and generated modules from `/_gothic/` in the
 bare group, without a session or a CSRF cookie. The generated module and the
 runtime resolve their own relative URLs, so no asset configuration is needed.
 
@@ -383,18 +382,18 @@ Add the generator to the app:
 Run Laravel's serve command as usual. After changing a view file, run
 `go generate ./...` and restart the server so it picks up the new Go.
 
-There is no watch mode yet. `gothic dev` belongs to the standalone
-[Cathedral](https://github.com/metruzanca/cathedral) host, not to a Laravel app.
+There is no watch mode yet. `gothic dev` targets standalone Go apps, not a
+Laravel app.
 
 ## The TodoMVC example
 
-[`example/todomvc`](https://github.com/metruzanca/laravel-gothic/tree/main/example/todomvc)
+[`example/todomvc`](https://github.com/metruzanca/gothic/tree/main/laravel/example/todomvc)
 is a TodoMVC on Laravel Go. It keeps one list per session, runs two procedures,
 and renders a keyed list from a request-scoped model.
 
 ```sh
-git clone https://github.com/metruzanca/laravel-gothic
-cd laravel-gothic/example/todomvc
+git clone https://github.com/metruzanca/gothic/laravel
+cd gothic/laravel/example/todomvc
 cp .env.example .env
 # set APP_KEY to the output of: openssl rand -base64 32
 go generate .
@@ -403,22 +402,22 @@ go run .
 
 ## Limits
 
-- laravel-gothic is pre-release. It has no version tags yet, so `go get` resolves
-  a pseudo-version from `main`.
-- The app server is Laravel's. gothic no longer ships a server, router, session,
-  or auth. Cathedral provides those for standalone Go apps.
+- `gothic/laravel` is pre-release. It has no version tags yet, so `go get`
+  resolves a pseudo-version from `main`.
+- The app server is Laravel's. gothic ships no server, router, session, or auth.
+  For a standalone Go app, use chi or `net/http` and bring your own stack.
 - Pages render through one app model. Use `PageWithProps` and `<a visit>` for
   server-routed pages; there is no page-per-route component registry yet.
-- The app file and handler files use two packages named `gothic`. They never
-  meet in one file, but the compiler alias that unifies them is still to come.
+- App files import core `gothic`; route files import `gothiclaravel`. They can
+  share a file without name collisions.
 - `gothic generate` is a separate step from the build. There is no Laravel
   command or watch integration yet.
 
 ## Where next
 
-- [laravel-gothic](https://github.com/metruzanca/laravel-gothic) for the package,
-  the view, and the TodoMVC.
+- [gothic/laravel](https://github.com/metruzanca/gothic/tree/main/laravel) for
+  the package, the view, and the TodoMVC.
 - [The gothic guide](/guide/quickstart) for models, messages, and views.
-- [Syntax](/syntax) for the full view grammar.
-- [Cathedral](https://github.com/metruzanca/cathedral) for gothic without
-  Laravel.
+- [Syntax](/syntax) for the full view reference.
+- [gothic examples](https://github.com/metruzanca/gothic/tree/main/examples) for
+  chi and `net/http` without Laravel.

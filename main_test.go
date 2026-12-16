@@ -112,7 +112,7 @@ func TestProceduresGuide(t *testing.T) {
 		`Wire the server`,
 		`ProcedureList`,
 		`same-origin`,
-		`Cathedral`,
+		`chi`,
 		`Laravel guide`,
 	} {
 		if !strings.Contains(html, want) {

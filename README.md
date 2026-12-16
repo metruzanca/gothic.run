@@ -14,7 +14,7 @@ model that `app.go` renders.
 
 The landing page leads with the positioning: gothic is the UI part of a
 full-stack Go app, the pieces you would otherwise use Next.js for, and you add
-it to the backend you already run (Laravel Go, Cathedral, or your own).
+it to the backend you already run (Laravel Go, or your own chi or net/http server).
 
 ## Version pinning
 

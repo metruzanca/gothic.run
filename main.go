@@ -257,7 +257,7 @@ func pageHandler(site *Site) http.HandlerFunc {
 			Styles:      []string{styleHref},
 			ExtraHead:   headScript,
 		}
-		if err := gothic.WriteDocument(w, r, doc, staticHTML(App(model), site.CodeFor(r.URL.Path))); err != nil {
+		if err := gothic.WriteDocument(w, r, doc, staticHTML(model.View(), site.CodeFor(r.URL.Path))); err != nil {
 			log.Printf("render %s: %v", r.URL.Path, err)
 		}
 	}

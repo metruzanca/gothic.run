@@ -65,8 +65,6 @@ type Procedures interface {
 	Increment(ctx context.Context) (int, error)
 }
 
-func (m Model) Init() gothic.Cmd { return nil }
-
 func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	switch msg := msg.(type) {
 	case IncrementClicked:
@@ -86,15 +84,13 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	return m, nil
 }
 
-func (m Model) View() gothic.Component { return App(m) }
-
-func App(model Model) gothic.Component {
+func (m Model) View() gothic.Component {
 	return html.Div(
 		nil,
 		html.Button(html.Attrs{html.OnClick(IncrementClicked{})}, html.Static("Increment")),
-		html.P(nil, html.Static("Count: "), html.Text(model.Count)),
-		html.If(model.Error != "",
-			html.P(nil, html.Text(model.Error)),
+		html.P(nil, html.Static("Count: "), html.Text(m.Count)),
+		html.If(m.Error != "",
+			html.P(nil, html.Text(m.Error)),
 		),
 	)
 }

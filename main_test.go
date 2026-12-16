@@ -393,7 +393,7 @@ func TestTasteDemo(t *testing.T) {
 	for _, want := range []string{
 		`dispatch({tag: "Increment"})`,
 		`case "Increment"`,
-		`text(root, "0", model.Count)`,
+		`text(root, "0", m.Count)`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("taste module missing %q", want)

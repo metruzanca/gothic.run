@@ -47,8 +47,6 @@ type SpansProps struct {
 	Spans []markdown.Span
 }
 
-func (m Model) View() gothic.Component { return App(m) }
-
 func Markdown(props MarkdownProps) gothic.Component {
 	return html.Article(
 		html.Attrs{html.Class("markdown")},
@@ -209,7 +207,7 @@ func Spans(props SpansProps) gothic.Component {
 	)
 }
 
-func App(model Model) gothic.Component {
+func (model Model) View() gothic.Component {
 	return html.Div(
 		html.Attrs{html.Class("shell")},
 		html.A(html.Attrs{html.Class("skip"), html.Attr("href", "#content")}, html.Static("Skip to content")),

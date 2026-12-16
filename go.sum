@@ -22,6 +22,8 @@ github.com/metruzanca/gothic v0.6.1-0.20261215065442-1f461f1e1a81 h1:WgBikvuRkZY
 github.com/metruzanca/gothic v0.6.1-0.20261215065442-1f461f1e1a81/go.mod h1:XI9Z3ckEkiXSeEtu/Em0W3AIyMjv0BdgsN4Xqm2HPVo=
 github.com/metruzanca/gothic v0.6.1-0.20261215222721-ed433b853d1d h1:lVVgDuiOVzC2neRUC6XCKfuFq4u5+Qg2JA6waR+7TqA=
 github.com/metruzanca/gothic v0.6.1-0.20261215222721-ed433b853d1d/go.mod h1:XI9Z3ckEkiXSeEtu/Em0W3AIyMjv0BdgsN4Xqm2HPVo=
+github.com/metruzanca/gothic v0.6.1-0.20261216155753-76e606fe8084 h1:Llopb3r3wf6RYc3Oy2r6N20et4znSJpEgEc0NlL7ZDU=
+github.com/metruzanca/gothic v0.6.1-0.20261216155753-76e606fe8084/go.mod h1:XI9Z3ckEkiXSeEtu/Em0W3AIyMjv0BdgsN4Xqm2HPVo=
 golang.org/x/mod v0.44.0 h1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=
 golang.org/x/mod v0.44.0/go.mod h1:xvLutBHi5/CniiRvjdOQFmiqkA+6W75eqB/YrRpUnVo=
 golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=

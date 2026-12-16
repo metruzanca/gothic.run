@@ -1,3 +1,7 @@
+> **Archived:** The docs site moved into the main gothic repository at
+> <https://github.com/metruzanca/gothic/tree/main/site>, with its markdown in
+> `README.md` and `docs/`. The site remains live at <https://gothic.run>.
+
 # gothic.run
 
 The documentation site for [gothic](https://github.com/metruzanca/gothic),
